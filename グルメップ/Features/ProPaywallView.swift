@@ -50,9 +50,7 @@ struct ProPaywallView: View {
         .interactiveDismissDisabled()
         .task {
             await plans.prepare()
-            if limited, plans.isConfigured, !plans.introductoryPlans.contains(.annual) {
-                selectedPlan = .monthly
-            }
+            selectAvailablePlan()
         }
         .onChange(of: proAccess.isProUnlocked) { _, unlocked in
             if unlocked { dismiss() }
@@ -83,6 +81,13 @@ struct ProPaywallView: View {
         }
         dismiss()
     }
+
+    private func selectAvailablePlan() {
+        if !plans.canPurchase(selectedPlan, limited: limited),
+           let available = ProSubscriptionPlan.allCases.first(where: { plans.canPurchase($0, limited: limited) }) {
+            selectedPlan = available
+        }
+    }
 }
 
 private enum PaywallStyle {
@@ -102,7 +107,6 @@ private struct PaywallScreen: View {
     let plans: ProSubscriptionPlans
     @Binding var selectedPlan: ProSubscriptionPlan
     let close: () -> Void
-    @State private var legalPage: PaywallLegalPage?
     @State private var featureContentBottom: CGFloat = 0
     @State private var featureViewportHeight: CGFloat = 0
 
@@ -170,21 +174,6 @@ private struct PaywallScreen: View {
         .tint(PaywallStyle.orange)
         .preferredColorScheme(.light)
         .accessibilityIdentifier(limited ? "limitedPaywall" : "standardPaywall")
-        .sheet(item: $legalPage) { page in
-            NavigationStack {
-                Group {
-                    switch page {
-                    case .terms: TermsView()
-                    case .privacy: PrivacyPolicyView()
-                    }
-                }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("閉じる") { legalPage = nil }
-                    }
-                }
-            }
-        }
     }
 
     private var header: some View {
@@ -310,20 +299,27 @@ private struct PaywallScreen: View {
             .buttonStyle(.plain)
             .disabled(proAccess.isPurchasing || !plans.canPurchase(selectedPlan, limited: limited))
             .accessibilityIdentifier("paywallPurchase")
-            if !plans.isLoading && !plans.canPurchase(selectedPlan, limited: limited) {
-                Button("購入情報を再読み込み") { Task { await plans.prepare() } }
+            if plans.isLoading {
+                Text("購入情報を読み込み中…").font(.system(size: 10))
+            } else if !plans.canPurchase(selectedPlan, limited: limited) {
+                Text("このプランの購入情報を取得できませんでした。時間をおいて再読み込みしてください。")
                     .font(.system(size: 10))
+                    .multilineTextAlignment(.center)
+                Button("購入情報を再読み込み") { Task { await plans.prepare() } }
+                    .font(.system(size: 12, weight: .semibold))
             }
             VStack(spacing: 7) {
                 Text("自動更新・いつでも解約できます").font(.system(size: 10))
                 HStack(spacing: 16) {
                     Button("購入を復元") { Task { await proAccess.restorePurchases() } }
                         .disabled(proAccess.isLoading || proAccess.isPurchasing)
-                    Button("利用規約") { legalPage = .terms }
-                    Button("プライバシー") { legalPage = .privacy }
+                    Link("利用規約", destination: URL(string: "https://gourmepp-support.pages.dev/terms/")!)
+                    Link("プライバシー", destination: URL(string: "https://gourmepp-support.pages.dev/privacy/")!)
                 }
                 .font(.system(size: 9))
                 .buttonStyle(.plain)
+                Link("Apple標準EULA", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                    .font(.system(size: 9))
             }
             .foregroundStyle(PaywallStyle.secondary)
             .frame(maxWidth: .infinity)
@@ -363,8 +359,6 @@ private struct PaywallScreen: View {
                         Text("月払い")
                     } else if let product = plans.products[plan] {
                         Text("1か月あたり \((product.price / 12).formatted(product.priceFormatStyle))")
-                    } else {
-                        Text("1か月あたり375円")
                     }
                 }
                 .font(.system(size: 9)).foregroundStyle(PaywallStyle.secondary)
@@ -380,11 +374,6 @@ private struct PaywallScreen: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("paywallPlan_\(plan.rawValue)")
     }
-}
-
-private enum PaywallLegalPage: String, Identifiable {
-    case terms, privacy
-    var id: String { rawValue }
 }
 
 private struct PaywallFeatureBottomKey: PreferenceKey {
