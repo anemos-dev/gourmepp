@@ -10,6 +10,7 @@
 | Bundle ID | `com.anemos.gourmepp` | XcodeとApple DeveloperのApp IDを一致させる |
 | サポートURL | `https://gourmepp-support.pages.dev/support/` | Cloudflare Pagesで公開済み。連絡先は `anemos.dev@gmail.com` |
 | プライバシーポリシーURL | `https://gourmepp-support.pages.dev/privacy/` | Cloudflare Pagesで公開済み |
+| 利用規約URL | `https://gourmepp-support.pages.dev/terms/` | Cloudflare Pagesで公開済み。自動更新サブスクリプションのApp Store掲載情報にはApple標準EULAリンクも記載する |
 | 価格・販売地域 | 未決定 | App Store Connectで設定 |
 | SKU | 未決定 | 英数字・ハイフン・ピリオド・アンダースコアのみで、先頭に記号を置かない内部管理IDを決める |
 | 著作権 | 未決定 | 例: `2026 氏名または法人名`。権利者の正式表記を確定する |
@@ -50,6 +51,8 @@
 
 記録は端末内に保存されます。バックアップファイルには写真やメモが含まれるため、共有時は取り扱いにご注意ください。
 
+利用規約（EULA）：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 ## スクリーンショット構成案
 
 1. ホーム — 写真付きの訪問記録一覧と検索
@@ -78,6 +81,8 @@ App Store Connectの最終回答は、提出時点の実装、利用するSDK、
 
 - Support URL: `https://gourmepp-support.pages.dev/support/`
 - Privacy Policy URL: `https://gourmepp-support.pages.dev/privacy/`
+- Description内の利用規約（標準EULA）リンク: `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/`
+- 上記の説明文は日本語の下書き。App Store Connectに登録された**すべての言語**の既存説明文末尾に同じ標準EULAリンクを追加し、独自EULAが登録されていないか確認する。登録済みローカライズはリポジトリから確認できない。
 
 ## 審査メモの下書き
 
@@ -85,6 +90,15 @@ App Store Connectの最終回答は、提出時点の実装、利用するSDK、
 - 店舗検索はネットワーク接続と位置情報の許可がなくても、手入力による記録作成を継続できます。
 - 写真、位置情報、通知は任意です。拒否しても主要な記録機能を利用できます。
 - バックアップ復元は現在の端末内データを置き換えるため、アプリ内で確認を表示します。
+- Pro購入画面は「設定」→「月間ごはんレポート」から開けます。月額・年額の自動更新サブスクリプションを選択でき、購入の復元、プライバシーポリシー、利用規約およびApple標準EULAへのリンクを表示します。
+- Standard EULA: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/ ; Privacy Policy: https://gourmepp-support.pages.dev/privacy/ ; App Terms: https://gourmepp-support.pages.dev/terms/
+
+## 課金の再提出前確認
+
+- [ ] App Store Connectの対象アプリとApp IDが `com.anemos.gourmepp` に対応し、月額 `com.anemos.gourmepp.pro.monthly`・年額 `com.anemos.gourmepp.pro.annual` が同じサブスクリプショングループ内にあり、商品ID・1か月／1年の期間・価格・販売地域・オファーが一致することを確認する。IDは未確認のため推測で変更しない。
+- [ ] 各サブスクリプションの審査用スクリーンショットと必要なローカライズ・価格を登録し、新しいビルドをアップロードして対象バージョンと商品を審査に提出する。
+- [ ] Paid Apps Agreement、銀行口座、税務情報の状態を確認し、必要な手続きはAccount Holderが内容を確認して実施する。Finance Case-ID 23194431の回答を確認する。
+- [ ] Sandboxで実機のiPadを含め両プランの取得・購入・復元・キャンセル・オファー対象／対象外を検証する。設定の変更がSandboxに反映されるまで時間がかかる場合がある。
 
 ## 公開直前チェック
 
@@ -94,6 +108,7 @@ App Store Connectの最終回答は、提出時点の実装、利用するSDK、
 - [x] サポートURLに、実際に連絡を受けられるメールアドレス・問い合わせフォーム・連絡先情報がある
 - [ ] プライバシーポリシーの公開文面、アプリ内文面、App Privacy回答が一致する
 - [ ] カテゴリ、年齢評価、SKU、著作権、価格、販売地域を確定した
+- [ ] 自動更新サブスクリプションの商品ID、期間、通常価格（月額480円／年額4,500円）、初回オファー価格（月額320円×12回／年額2,980円）をアプリとApp Store Connectで一致させる
 - [ ] `ITSAppUsesNonExemptEncryption` の申告が提出ビルドのSDK構成と一致する
 - [ ] App Privacy回答を最新の実装・SDKに照らして確認した
 - [ ] 実機で `RELEASE_QA.md` を完了した

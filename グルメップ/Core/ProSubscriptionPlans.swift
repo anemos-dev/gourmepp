@@ -7,8 +7,6 @@ enum ProSubscriptionPlan: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { self == .monthly ? "月額プラン" : "年額プラン" }
     var unit: String { self == .monthly ? "月" : "年" }
-    var referencePrice: String { self == .monthly ? "480円" : "4,500円" }
-    var referenceOfferPrice: String { self == .monthly ? "320円" : "2,960円" }
 
     // Set these to the registered App Store products; never reuse the lifetime ID.
     var productID: String? {
@@ -27,7 +25,6 @@ final class ProSubscriptionPlans {
 
     var isConfigured: Bool { ProSubscriptionPlan.allCases.contains { $0.productID != nil } }
     var canShowLimitedOffer: Bool {
-        if !isConfigured { return true } // Design-only pricing until registered products are supplied.
         return !introductoryPlans.isEmpty
     }
 
@@ -66,7 +63,7 @@ final class ProSubscriptionPlans {
             return offer.displayPrice
         }
         if !limited, let product = products[plan] { return product.displayPrice }
-        return limited ? plan.referenceOfferPrice : plan.referencePrice
+        return "価格を取得できません"
     }
 
     func canPurchase(_ plan: ProSubscriptionPlan, limited: Bool) -> Bool {

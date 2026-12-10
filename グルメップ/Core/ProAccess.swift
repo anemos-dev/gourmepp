@@ -63,9 +63,13 @@ final class ProAccessController {
 
         do {
             product = try await Product.products(for: [Self.lifetimeProductID]).first
+        } catch {
+            product = nil
+        }
+        do {
             try await refreshEntitlements()
         } catch {
-            errorMessage = "購入情報を読み込めませんでした。通信環境を確認して、もう一度お試しください。"
+            errorMessage = "購入情報を確認できませんでした。"
         }
     }
 

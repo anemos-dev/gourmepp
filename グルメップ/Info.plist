@@ -30,6 +30,13 @@
 	<string>現在地付近のお店を検索するために位置情報を使用します。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>外食の思い出として写真を保存するために写真ライブラリを使用します。</string>
+	<key>ProSubscriptionProducts</key>
+	<dict>
+		<key>monthly</key>
+		<string>com.anemos.gourmepp.pro.monthly</string>
+		<key>annual</key>
+		<string>com.anemos.gourmepp.pro.annual</string>
+	</dict>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
